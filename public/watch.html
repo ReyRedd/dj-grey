@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Now Playing | DJ Grey</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="css/index.css">
+  <style>
+    html{background:#0a0a0c;} html[data-theme="light"]{background:#e2e8f0;}
+    body{height:auto !important;min-height:100vh;overflow:auto !important;background-attachment:scroll;}
+    .watch-container{max-width:1200px;margin:0 auto;padding:30px 20px;display:grid;grid-template-columns:2fr 1fr;gap:30px;}
+    .watch-player{background:var(--card-bg);border-radius:16px;overflow:hidden;border:1px solid var(--border-color);}
+    .watch-artwork{width:100%;height:400px;object-fit:cover;}
+    .watch-info{padding:25px;}
+    .watch-title{font-size:1.5rem;font-weight:800;margin:0 0 10px;}
+    .watch-meta{color:var(--text-muted);font-size:0.9rem;display:flex;gap:20px;align-items:center;margin-bottom:20px;}
+    .watch-actions{display:flex;gap:15px;margin-bottom:25px;flex-wrap:wrap;}
+    .watch-action-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border-color);color:var(--text-main);padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;transition:0.2s;}
+    .watch-action-btn:hover,.watch-action-btn.active{background:var(--primary);color:#fff;}
+    .watch-description{color:var(--text-muted);line-height:1.6;padding:20px;background:rgba(0,0,0,0.2);border-radius:12px;margin-bottom:25px;}
+    .watch-comments{padding:25px 0;}
+    .watch-comments h3{margin:0 0 20px;}
+    .upnext-sidebar{display:flex;flex-direction:column;gap:15px;}
+    .upnext-title{font-size:1.1rem;font-weight:700;margin-bottom:10px;}
+    .upnext-card{display:flex;gap:12px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:10px;cursor:pointer;transition:0.2s;text-decoration:none;color:inherit;}
+    .upnext-card:hover{border-color:var(--primary);transform:translateX(5px);}
+    .upnext-card img{width:120px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0;}
+    .upnext-card-info h4{font-size:0.85rem;margin:0 0 5px;color:var(--text-main);}
+    .upnext-card-info p{font-size:0.75rem;color:var(--text-muted);margin:0;}
+    @media(max-width:768px){.watch-container{grid-template-columns:1fr;padding:15px;}.watch-artwork{height:250px;}}
+  </style>
+</head>
+<body style="overflow-y:auto;">
+  <header>
+    <a href="/" class="menu-toggle-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></a>
+    <div class="header-brand"><h1>His Majesty DJ GREY</h1><div class="subtitle">The Ultimate Experience</div></div>
+    <div class="auth-container" id="auth-section"></div>
+    <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle Theme"><i class="fa-solid fa-sun"></i></button>
+  </header>
+  <div class="watch-container">
+    <div>
+      <div class="watch-player">
+        <img class="watch-artwork" id="watch-artwork" src="https://placehold.co/800x400/1a1a20/00a8ff?text=Loading" alt="Mix artwork">
+        <div class="watch-info">
+          <h1 class="watch-title" id="watch-title">Loading...</h1>
+          <div class="watch-meta">
+            <span><i class="fa-solid fa-headphones"></i> <span id="watch-plays">0</span> plays</span>
+            <span><i class="fa-solid fa-heart"></i> <span id="watch-likes">0</span> likes</span>
+            <span><i class="fa-solid fa-download"></i> <span id="watch-downloads">0</span> downloads</span>
+            <span id="watch-dj" style="color:var(--primary);"></span>
+          </div>
+          <div class="watch-actions">
+            <button class="watch-action-btn" id="watch-play-btn" onclick="watchPlay()"><i class="fa-solid fa-play"></i> Play</button>
+            <button class="watch-action-btn" id="watch-like-btn" onclick="watchLike()"><i class="fa-solid fa-heart"></i> Like</button>
+            <button class="watch-action-btn" onclick="watchDownload()"><i class="fa-solid fa-download"></i> Download</button>
+            <button class="watch-action-btn" onclick="openShareModal(document.getElementById('watch-title').innerText)"><i class="fa-solid fa-share-nodes"></i> Share</button>
+          </div>
+          <div class="mix-reaction-bar" id="mix-reaction-bar" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;"></div>
+          <div class="watch-description" id="watch-description"></div>
+        </div>
+      </div>
+      <div class="watch-comments">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;"><i class="fa-solid fa-comments" style="color:var(--primary);"></i> Comments</h3>
+          <select id="watch-comment-sort" onchange="fetchWatchComments()" aria-label="Sort comments" style="background:var(--card-bg);color:var(--text-main);border:1px solid var(--border-color);border-radius:8px;padding:6px 10px;"><option value="newest">Newest first</option><option value="top">Top comments</option></select></div>
+        <div class="comment-input-box" style="margin-bottom:20px;">
+          <input type="text" id="watch-comment-input" placeholder="Add a comment...">
+          <button class="emoji-picker-btn" onclick="toggleEmojiPicker('watch')" title="Add emoji">😀</button>
+          <button onclick="postWatchComment()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div class="emoji-tray" id="emoji-tray-watch" style="display:none;"></div>
+        <div id="watch-comments-list"><p style="color:var(--text-muted);">Loading comments...</p></div>
+      </div>
+    </div>
+    <div class="upnext-sidebar">
+      <div class="upnext-title">Up Next</div>
+      <div id="upnext-list"><p style="color:var(--text-muted);">Loading...</p></div>
+    </div>
+  </div>
+  <div class="player-bar" id="player-ui">
+    <div class="fullscreen-backdrop" id="fullscreen-backdrop"></div>
+    <div class="now-playing"><img id="np-art" src="https://placehold.co/100x100/1a1a20/00a8ff?text=DJ" alt="Artwork"><div class="now-playing-info"><span class="now-playing-title" id="np-title">Select a Mix</span><span class="now-playing-dj">DJ Grey</span></div></div>
+    <div class="player-controls-wrapper">
+      <div class="media-buttons">
+        <button class="media-btn" onclick="toggleShuffle()" id="shuffle-btn"><i class="fa-solid fa-shuffle"></i></button>
+        <button class="media-btn" onclick="playPrev()"><i class="fa-solid fa-backward-step"></i></button>
+        <button class="media-btn btn-main-play" id="custom-play-btn" onclick="togglePlay()"><i class="fa-solid fa-circle-play"></i></button>
+        <button class="media-btn" onclick="stopAudio()"><i class="fa-solid fa-stop"></i></button>
+        <button class="media-btn" onclick="playNext()"><i class="fa-solid fa-forward-step"></i></button>
+        <button class="media-btn" onclick="toggleLoop()" id="loop-btn"><i class="fa-solid fa-repeat"></i></button>
+      </div>
+      <audio id="audio-player" controls controlsList="nodownload"></audio>
+    </div>
+    <div class="extra-controls">
+      <i class="fa-solid fa-volume-high" id="mute-icon" onclick="toggleMute()"></i>
+      <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="1">
+      <i class="fa-solid fa-expand" onclick="toggleFullScreen()"></i>
+    </div>
+  </div>
+  <div id="shareModal" class="share-modal-overlay">
+    <div class="share-modal">
+      <div class="share-header"><h3>Share Mix</h3><button class="close-share-btn" onclick="closeShareModal()">&times;</button></div>
+      <div class="share-options">
+        <a href="#" id="shareWhatsApp" target="_blank" class="share-icon whatsapp"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></a>
+        <a href="#" id="shareTwitter" target="_blank" class="share-icon twitter"><i class="fab fa-x-twitter"></i><span>X</span></a>
+        <a href="#" id="shareTelegram" target="_blank" class="share-icon telegram"><i class="fab fa-telegram-plane"></i><span>Telegram</span></a>
+        <a href="#" id="shareEmail" target="_blank" class="share-icon email"><i class="fas fa-envelope"></i><span>Email</span></a>
+      </div>
+      <div class="share-link-box"><input type="text" id="shareInput" readonly><button onclick="copyShareLink()">Copy</button></div>
+    </div>
+  </div>
+  <script src="js/auth.js?v=20261130-1"></script>
+  <script src="js/player.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/comments.js"></script>
+  <script>
+    const API_BASE = window.DJ_API_URL || (window.location.origin + '/api');
+    let watchMixId = null, watchMixData = null;
+    async function loadWatchPage(){
+      const params=new URLSearchParams(window.location.search);
+      watchMixId=params.get('id');
+      if(!watchMixId){document.getElementById('watch-title').innerText='Mix not found.';return;}
+      try{
+        const res=await fetch(API_BASE+'/mixes/'+watchMixId);
+        if(!res.ok)throw new Error();
+        watchMixData=await res.json();
+        const m=watchMixData;
+        document.title=m.title+' | DJ Grey';
+        document.getElementById('watch-title').innerText=m.title;
+        document.getElementById('watch-artwork').src=m.artwork_url||'https://placehold.co/800x400/1a1a20/00a8ff?text=DJ+Grey';
+        document.getElementById('watch-plays').innerText=m.plays_count||0;
+        document.getElementById('watch-likes').innerText=m.likes_count||0;
+        document.getElementById('watch-downloads').innerText=m.downloads_count||0;
+        const djEl=document.getElementById('watch-dj');if(m.dj_username){djEl.innerHTML='by <a href="/channel.html?u='+encodeURIComponent(m.dj_username)+'" style="color:var(--primary);">'+escapeHtml(m.dj_username)+'</a>';}else{djEl.innerText='DJ Grey';}
+        document.getElementById('watch-description').innerText=m.description||'No description available.';
+        currentMixIdForComments=watchMixId;loadMixReactions();fetchWatchComments();loadUpNext();
+      }catch(_){document.getElementById('watch-title').innerText='Mix not found.';}
+    }
+    function watchPlay(){if(!watchMixData)return;window.djCatalog=[watchMixData];window.playMix(0);fetch(API_BASE+'/mixes/'+watchMixId+'/play',{method:'POST'}).catch(()=>{});}
+    async function watchLike(){
+      const token=localStorage.getItem('dj_grey_token');
+      if(!token)return Swal.fire({icon:'warning',title:'Login Required',background:'var(--panel-bg)',color:'#fff'});
+      const res=await fetch(API_BASE+'/mixes/'+watchMixId+'/like',{method:'POST',headers:{Authorization:'Bearer '+token}});
+      const d=await res.json();if(d.success){document.getElementById('watch-likes').innerText=d.newLikes;document.getElementById('watch-like-btn').classList.toggle('active',d.liked);}
+    }
+    async function watchDownload(){
+      const token=localStorage.getItem('dj_grey_token');
+      if(!token)return Swal.fire({icon:'warning',title:'Login Required',background:'var(--panel-bg)',color:'#fff'});
+      const res=await fetch(API_BASE+'/mixes/'+watchMixId+'/download',{method:'POST',headers:{Authorization:'Bearer '+token}});
+      const d=await res.json();if(d.success){document.getElementById('watch-downloads').innerText=d.newDownloads;Swal.fire({icon:'success',title:'Added to Playlist!',background:'var(--panel-bg)',color:'#fff',timer:1500});}
+    }
+    async function fetchWatchComments(){
+      const list=document.getElementById('watch-comments-list');
+      try{const sort=document.getElementById('watch-comment-sort')?.value||'newest';currentSortOrder=sort;const res=await fetch(API_BASE+'/mixes/'+watchMixId+'/comments?sort='+sort);const comments=await res.json();
+      if(!comments.length){list.innerHTML='<p style="color:var(--text-muted);">No comments yet. Be the first!</p>';return;}
+      const topLevel=comments.filter(c=>!c.parent_id);if(sort!=='top')topLevel.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      const replies=comments.filter(c=>c.parent_id);let html='';
+      topLevel.forEach(c=>{html+=renderCommentHtml(c,false);const cr=replies.filter(r=>r.parent_id===c.id);
+      if(cr.length){html+='<div style="margin-left:40px;"><button class="reply-accordion-btn" onclick="toggleRepliesAccordion('+c.id+')"><i class="fa-solid fa-caret-down" id="reply-caret-'+c.id+'"></i> View '+cr.length+' '+(cr.length===1?'reply':'replies')+'</button><div id="replies-container-'+c.id+'" style="display:none;margin-top:12px;">';cr.forEach(r=>{html+=renderCommentHtml(r,true);});html+='</div></div>';}
+      });list.innerHTML=html;}catch(_){list.innerHTML='<p style="color:#ff4d4d;">Failed to load comments.</p>';}
+    }
+    async function postWatchComment(){
+      const token=localStorage.getItem('dj_grey_token');if(!token)return alert('Please log in to comment.');
+      const input=document.getElementById('watch-comment-input');const content=input.value.trim();if(!content)return;
+      try{const res=await fetch(API_BASE+'/mixes/'+watchMixId+'/comments',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({content})});
+      if(res.ok){input.value='';fetchWatchComments();}}catch(_){}
+    }
+    async function loadUpNext(){
+      try{const res=await fetch(API_BASE+'/mixes');let mixes=await res.json();mixes=Array.isArray(mixes)?mixes:(mixes.mixes||[]);const list=document.getElementById('upnext-list');
+      const f=mixes.filter(m=>String(m.id)!==String(watchMixId)).slice(0,10);
+      if(!f.length){list.innerHTML='<p style="color:var(--text-muted);">No more mixes.</p>';return;}
+      list.innerHTML=f.map(m=>'<a href="/watch.html?id='+m.id+'" class="upnext-card"><img src="'+escapeHtml(m.artwork_url||'https://placehold.co/120x70/1a1a20/00a8ff?text=DJ')+'" alt="'+escapeHtml(m.title)+'" onerror="this.src=\'https://placehold.co/120x70/1a1a20/00a8ff?text=DJ\'"><div class="upnext-card-info"><h4>'+escapeHtml(m.title)+'</h4><p><i class="fa-solid fa-headphones"></i> '+(m.plays_count||0)+' plays</p></div></a>').join('');}catch(_){}
+    }
+    async function loadMixReactions(){
+      const bar=document.getElementById('mix-reaction-bar');if(!bar||!watchMixId)return;
+      try{
+        const res=await fetch(API_BASE+'/mixes/'+watchMixId+'/reactions');
+        const counts=await res.json();
+        bar.innerHTML=REACTION_EMOJIS.map(e=>'<button class="emoji-reaction-btn" onclick="toggleMixReaction(\''+e+'\')">'+e+' <span>'+(counts[e]||0)+'</span></button>').join('');
+      }catch(_){bar.innerHTML='';}
+    }
+    async function toggleMixReaction(emoji){
+      const token=localStorage.getItem('dj_grey_token');
+      if(!token)return Swal.fire({icon:'warning',title:'Login Required',background:'var(--panel-bg)',color:'#fff'});
+      try{await fetch(API_BASE+'/reactions/toggle',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({target_type:'mix',target_id:parseInt(watchMixId,10),emoji})});loadMixReactions();}catch(_){}
+    }
+    document.addEventListener('DOMContentLoaded',loadWatchPage);
+  </script>
+</body>
+</html>
