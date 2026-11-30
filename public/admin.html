@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DJ Grey | Command Center</title>
+    <title>DJ Grey | Command Centre</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
@@ -13,17 +13,21 @@
   <body>
     <nav class="sidebar" id="sidebar">
       <div>
-        <h2>DJ GREY <br /><span style="color: var(--text-muted); font-size: 0.9rem">Command Center</span></h2>
+        <h2>DJ GREY <br /><span style="color: var(--text-muted); font-size: 0.9rem">Command Centre</span></h2>
         <ul class="sidebar-menu">
-          <li><a href="#" class="tab-link active" onclick="switchAdminTab('dashboard-tab')"><i class="fa-solid fa-chart-pie"></i> Analytics & Content</a></li>
+          <li><a href="#" class="tab-link active" onclick="switchAdminTab('dashboard-tab')"><i class="fa-solid fa-chart-pie"></i> Analytics &amp; Content</a></li>
           <li><a href="#" class="tab-link" onclick="switchAdminTab('subscriptions-tab')"><i class="fa-solid fa-crown"></i> Subscription Hub</a></li>
-          <li><a href="#" class="tab-link" onclick="switchAdminTab('submissions')"><i class="fa-solid fa-file-invoice-dollar"></i> Mix Queue ($0.50)</a></li>
+          <li><a href="#" class="tab-link" onclick="switchAdminTab('submissions')"><i class="fa-solid fa-file-invoice-dollar"></i> Mix Queue</a></li>
           <li><a href="#" class="tab-link" onclick="switchAdminTab('livestream-control')"><i class="fa-solid fa-tower-broadcast"></i> Live Studio</a></li>
           <li><a href="#" class="tab-link" onclick="switchAdminTab('users-tab')"><i class="fa-solid fa-users"></i> Fan Network</a></li>
+          <li><a href="#" class="tab-link" onclick="switchAdminTab('pending-tab')"><i class="fa-solid fa-user-clock"></i> Pending Approvals <span id="pending-badge" class="pending-count-badge" style="display:none">0</span></a></li>
+          <li><a href="#" class="tab-link" onclick="switchAdminTab('dj-requests-tab')"><i class="fa-solid fa-headphones"></i> DJ Requests <span id="dj-requests-badge" class="pending-count-badge" style="display:none">0</span></a></li>
+          <li><a href="#" class="tab-link" onclick="switchAdminTab('settings-tab')"><i class="fa-solid fa-gear"></i> Settings</a></li>
         </ul>
       </div>
       <div class="sidebar-bottom">
         <a href="/" target="_blank" class="tab-link"><i class="fa-solid fa-globe"></i> View Live Site</a>
+        <a href="/password.html?mode=change" class="tab-link">Change password</a>
         <a href="#" onclick="logout()" class="tab-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
       </div>
     </nav>
@@ -40,9 +44,7 @@
         </div>
       </div>
 
-      <header class="header">
-        <h1 id="page-title">Platform Intelligence</h1>
-      </header>
+      <header class="header"><h1 id="page-title">Platform Intelligence</h1></header>
 
       <!-- TAB 1: DASHBOARD & UPLOADS -->
       <div id="dashboard-tab" class="tab-content active">
@@ -55,12 +57,12 @@
         <div class="bento-card" style="margin-bottom: 30px; padding: 30px">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0"><i class="fa-solid fa-chart-line" style="color: var(--primary)"></i> Platform Engagement Analytics</h3>
-            <span style="font-size: 0.85rem; color: var(--text-muted)">Real-time Traffic Metrics</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted)">30-Day Traffic Metrics</span>
           </div>
           <div style="height: 300px; width: 100%"><canvas id="analyticsChart"></canvas></div>
         </div>
         <div class="table-container">
-          <h3 style="margin-top: 0; margin-bottom: 20px">Live Catalog</h3>
+          <h3 style="margin-top: 0; margin-bottom: 20px">Live Catalogue</h3>
           <table>
             <thead><tr><th>Mix Title</th><th>Likes</th><th>Downloads</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="admin-table-body"><tr><td colspan="5">Loading data...</td></tr></tbody>
@@ -87,54 +89,108 @@
       <!-- TAB 3: FAN NETWORK -->
       <div id="users-tab" class="tab-content">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-          <h3 style="margin: 0"><i class="fa-solid fa-users" style="color: var(--primary)"></i> Registered Fan Network</h3>
-          <span id="user-count-badge" class="sub-status-active">0 Active Members</span>
+          <h3 style="margin: 0"><i class="fa-solid fa-users" style="color: var(--primary)"></i> Registered Users</h3>
+          <span id="user-count-badge" class="sub-status-active">0 Members</span>
         </div>
-        <div class="bento-grid" id="users-bento-grid"><p style="color: var(--text-muted)">Loading fan profiles...</p></div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Username</th><th>Email</th><th>Verified</th><th>Status</th><th>Role</th><th>DJ Request</th><th>Actions</th></tr></thead>
+            <tbody id="users-table-body"><tr><td colspan="7" style="text-align: center; color: var(--text-muted)">Loading users...</td></tr></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- TAB 4: QUEUE -->
+      <!-- TAB 4: MIX QUEUE -->
       <div class="tab-content" id="submissions">
         <div class="table-container">
-          <h3 style="margin-top: 0">DJ Mix Submissions ($0.50 Fee Log)</h3>
+          <h3 style="margin-top: 0">DJ Mix Submissions</h3>
+          <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">Only paid submissions can be approved for publishing. Fee: $<span id="queue-fee-display">0.50</span> USD<span id="queue-test-badge" style="display:none; margin-left: 10px; background:rgba(245,166,35,0.2); color:#f5a623; padding:2px 8px; border-radius:8px; font-size:0.8rem;">🧪 TEST MODE</span></p>
           <table>
-            <thead><tr><th>DJ Name</th><th>Mix Title</th><th>Fee Status</th><th>Listen Link</th><th>Actions</th></tr></thead>
+            <thead><tr><th>DJ Name</th><th>Mix Title</th><th>Payment</th><th>Listen</th><th>Actions</th></tr></thead>
             <tbody id="submissions-table-body"><tr><td colspan="5">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
 
-      <!-- TAB 5: STUDIO (DUAL-PANE LAYOUT) -->
+      <!-- TAB 5: LIVE STUDIO -->
       <div class="tab-content" id="livestream-control">
         <div style="display: flex; gap: 20px; flex-wrap: wrap; width: 100%;">
-          
-          <!-- LEFT: Broadcast Video & Controls -->
           <div class="table-container" style="flex: 2; min-width: 320px; margin: 0;">
             <h3 style="margin-top: 0">Native Browser Broadcast Studio</h3>
             <div style="width: 100%; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 20px; position: relative; padding-bottom: 56.25%; height: 0;">
               <video id="dj-broadcast-video" autoplay muted playsinline style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"></video>
             </div>
-            <input type="text" id="stream-title-input" placeholder="e.g. DJ GREY LIVE VIBES" style="width: 100%; padding: 15px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); color: #fff; border-radius: 8px; margin-bottom: 20px;" />
-            <div style="display: flex; gap: 15px">
+            <input type="text" id="stream-title-input" placeholder="e.g. DJ GREY LIVE VIBES" style="width: 100%; padding: 15px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); color: #fff; border-radius: 8px; margin-bottom: 15px; box-sizing: border-box;" />
+            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
               <button class="btn-action" onclick="startNativeBroadcast()" style="flex: 1"><i class="fa-solid fa-video"></i> Go Live</button>
+              <button class="btn-action" id="screen-share-btn" onclick="toggleScreenShare()" style="flex: 1; background: var(--secondary)"><i class="fa-solid fa-display"></i> Share Screen</button>
               <button class="btn-action" onclick="stopNativeBroadcast()" style="flex: 1; background: var(--danger)"><i class="fa-solid fa-video-slash"></i> Stop</button>
             </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span style="font-size:0.85rem;color:var(--text-muted);">Viewers: <strong id="admin-viewer-count">0</strong></span>
+            </div>
           </div>
-
-          <!-- RIGHT: Live Engagements (Chat Sidebar) -->
           <div class="table-container" id="admin-chat-sidebar" style="flex: 1; min-width: 300px; margin: 0; display: none; flex-direction: column; max-height: 600px;">
             <h3 style="margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;"><i class="fa-solid fa-comments"></i> Live Engagements</h3>
             <div id="admin-chat-messages" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; padding-right: 5px;">
               <div style="color: var(--text-muted); text-align: center; margin-top: 20px;">Stream is offline. Start broadcasting to chat with fans.</div>
             </div>
             <div style="display: flex; gap: 8px;">
-              <input type="text" id="admin-chat-input" placeholder="Message your fans..." style="flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px; border-radius: 8px; outline: none;">
+              <input type="text" id="admin-chat-input" placeholder="Message your fans..." style="flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px; border-radius: 8px; outline: none; box-sizing: border-box;">
               <button onclick="sendAdminChatMessage()" style="background: var(--primary); color: #fff; border: none; padding: 0 15px; border-radius: 8px; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
           </div>
-
         </div>
       </div>
+
+      <!-- TAB 6: PENDING APPROVALS -->
+      <div class="tab-content" id="pending-tab">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+          <h3 style="margin: 0"><i class="fa-solid fa-user-clock" style="color: var(--warning)"></i> Pending User Approvals</h3>
+          <button class="btn-action" onclick="bulkApproveAll()" style="background: var(--success)"><i class="fa-solid fa-check-double"></i> Approve All</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Username</th><th>Email</th><th>DJ Request</th><th>Registered</th><th>Actions</th></tr></thead>
+            <tbody id="pending-table-body"><tr><td colspan="5" style="text-align:center; color: var(--text-muted)">Loading pending users...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 7: DJ REQUESTS -->
+      <div class="tab-content" id="dj-requests-tab">
+        <h3 style="margin-bottom: 25px"><i class="fa-solid fa-headphones" style="color: var(--primary)"></i> DJ Role Requests</h3>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Username</th><th>Email</th><th>Current Role</th><th>Registered</th><th>Actions</th></tr></thead>
+            <tbody id="dj-requests-table-body"><tr><td colspan="5" style="text-align:center; color: var(--text-muted)">Loading DJ requests...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 8: SETTINGS -->
+      <div class="tab-content" id="settings-tab">
+        <h3 style="margin-bottom: 25px"><i class="fa-solid fa-gear" style="color: var(--primary)"></i> Platform Settings</h3>
+        <div class="bento-grid" style="grid-template-columns: 1fr 1fr; gap: 25px;">
+          <div class="bento-card" style="padding: 25px;">
+            <h4 style="margin-top: 0; margin-bottom: 15px;"><i class="fa-solid fa-dollar-sign" style="color: var(--success)"></i> DJ Posting Fee (USD)</h4>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">The fee charged to DJs per mix upload. Set to 0 to disable.</p>
+            <div style="display: flex; gap: 10px;">
+              <input type="number" id="settings-posting-fee" min="0" step="0.01" value="0.50" style="flex: 1; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; border-radius: 8px; font-size: 1rem; box-sizing: border-box;" />
+              <button class="btn-action" onclick="savePostingFee()"><i class="fa-solid fa-save"></i> Save</button>
+            </div>
+          </div>
+          <div class="bento-card" style="padding: 25px;">
+            <h4 style="margin-top: 0; margin-bottom: 15px;"><i class="fa-solid fa-flask" style="color: var(--warning)"></i> Flutterwave Mode</h4>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Payment mode is determined by server configuration.</p>
+            <div id="settings-test-mode-display" style="display: flex; align-items: center; gap: 12px; padding: 12px; background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3); border-radius: 8px;">
+              <i class="fa-solid fa-flask" style="color: var(--warning); font-size: 1.2rem;"></i>
+              <span style="color: var(--warning);">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </main>
     <script src="js/admin.js"></script>
   </body>

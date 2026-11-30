@@ -9,7 +9,7 @@
 </head>
 <body>
 
-    <!-- Animated DJ Visualizer Background -->
+    <!-- Animated DJ Visualiser Background -->
     <div class="visualizer-bg">
         <div class="bar"></div><div class="bar"></div><div class="bar"></div>
         <div class="bar"></div><div class="bar"></div><div class="bar"></div>
@@ -21,7 +21,7 @@
                 <i class="fa-solid fa-compact-disc fa-spin" style="--fa-animation-duration: 4s;"></i>
             </div>
             <h2>DJ GREY</h2>
-            <p id="form-subtitle" class="subtitle"> Welcome to Madness 🤪</p>
+            <p id="form-subtitle" class="subtitle">Welcome to Madness 🤪</p>
             
             <div id="error-msg" class="error-msg"></div>
 
@@ -45,44 +45,39 @@
                     <i class="fa-solid fa-lock-open"></i>
                     <input type="password" id="confirm-password" placeholder="Confirm Password">
                 </div>
+
+                <div id="dj-request-group" style="display: none; opacity: 0; transition: opacity 0.3s ease; margin-bottom: 15px;">
+                    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:#a0a0a0;font-size:0.9rem;padding:10px 15px;background:rgba(0,168,255,0.08);border:1px solid rgba(0,168,255,0.2);border-radius:8px;">
+                        <input type="checkbox" id="dj-request" style="width:18px;height:18px;accent-color:#00a8ff;">
+                        <span><i class="fa-solid fa-headphones" style="color:#00a8ff;"></i> Register as a DJ</span>
+                    </label>
+                </div>
                 
                 <button type="submit" class="btn" id="submit-btn">
-                    <i class="fa-solid fa-right-to-bracket"></i> Initialize 🔒
+                    <i class="fa-solid fa-right-to-bracket"></i> Initialise 🔒
                 </button>
             </form>
-
-            <div class="social-login-container">
-                <p class="social-text">Or continue with</p>
-                <div class="social-buttons">
-                    <!-- 🚨 ADDED type="button" TO PREVENT PAGE RELOAD -->
-                    <button type="button" class="social-btn google" title="Google"><i class="fa-brands fa-google"></i></button>
-                    <button type="button" class="social-btn apple" title="Apple / iCloud"><i class="fa-brands fa-apple"></i></button>
-                    <button type="button" class="social-btn facebook" title="Facebook"><i class="fa-brands fa-facebook-f"></i></button>
-                </div>
-            </div>
 
             <div class="toggle-mode" onclick="toggleRegisterMode()" id="mode-text">
                 No access? <span>Register</span>
             </div>
             
+            <a href="/password.html" class="back-home" style="display:block;margin:16px 0;color:#00baff">Forgot password?</a>
             <a href="/" class="back-home"><i class="fa-solid fa-arrow-left"></i> Go Back</a>
         </div>
     </div>
 
-    <!-- Beautiful Success Modal -->
+    <!-- Success Modal -->
     <div id="success-modal" class="success-modal">
         <div class="success-content">
             <i class="fa-solid fa-headphones-simple headphones-icon"></i>
             <h3>Welcome to the VIP Experience</h3>
-            <p style="color: #a0a0a0; font-size: 0.95rem; margin-bottom: 25px;">Your fan account is locked in. Get ready for the ultimate DJ Grey experience! 🎧</p>
-            <button class="btn" onclick="closeModalAndLogin()">Log In 🔒</button>
+            <p style="color: #a0a0a0; font-size: 0.95rem; margin-bottom: 25px;">Your account has been created. Please check your email to verify, then wait for admin approval. 🎧</p>
+            <button class="btn" onclick="closeModalAndLogin()">Back to Login 🔒</button>
         </div>
     </div>
 
-    <!-- 🚨 ADDED SWEETALERT2 LIBRARY -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
-    <!-- 📦 LOAD MODULAR SCRIPT -->
     <script src="js/login.js"></script>
 </body>
 </html>
